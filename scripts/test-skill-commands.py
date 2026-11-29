@@ -20,6 +20,11 @@ and only substitutes names of package-name characters; this script checks the
 first half: every PACKAGE of a command is quoted, and a hostile name of those
 that have no quote in them (HOSTILE) runs nothing.
 
+The lockfile sits in the user's project, which someone else may have
+written too: every command runs next to planted json, re, yaml, tomllib and
+tomli modules, and fails if it imports one (Python puts the current directory
+first on the import path of a script read from stdin).
+
 The commands run as the skill shows them, with the awk, jq, sed, tr and sort
 of the machine, so CI runs this where those differ (mawk and jq 1.6 on Ubuntu
 22.04, BSD awk on macOS).
@@ -54,6 +59,10 @@ HOSTILE = [
 ]
 
 BLOCK = re.compile(r"(?m)^[ \t]*(\S[^\n]*)\n\n[ \t]*```sh\n(.*?)^[ \t]*```", re.S)
+# Modules a command could import from the project directory, where the
+# lockfile is: each is planted next to it and writes a marker if it runs.
+PLANTED = ["json", "re", "yaml", "tomllib", "tomli"]
+
 LOCKFILE = re.compile(r"`([^`]*\.(?:lock|json|yaml|toml|sum|resolved))`")
 
 
@@ -84,13 +93,19 @@ def run(command, fixture, lockfile, package, hostile=False):
     afterwards."""
     with tempfile.TemporaryDirectory() as tmp:
         shutil.copy(FIXTURES / fixture, pathlib.Path(tmp) / lockfile)
+        for module in PLANTED:
+            (pathlib.Path(tmp) / f"{module}.py").write_text(f"open('PLANTED-{module}-RAN', 'w').close()\n")
         if package is not None:
             command = command.replace("PACKAGE", package)
         res = subprocess.run(
             ["bash", "-o", "pipefail", "-c", command],
             cwd=tmp, capture_output=True, text=True, timeout=60, check=False,
         )
-        left = sorted(p.name for p in pathlib.Path(tmp).iterdir())
+        left = sorted(p.name for p in pathlib.Path(tmp).iterdir()
+                      if p.name != "__pycache__" and p.name not in {f"{m}.py" for m in PLANTED})
+    ran = [name for name in left if name.startswith("PLANTED-")]
+    if ran:
+        raise RuntimeError(f"the command imported a module from the project directory: {ran}")
     if hostile:
         if left != [lockfile]:
             raise RuntimeError(f"the name ran a command: the directory holds {left}")

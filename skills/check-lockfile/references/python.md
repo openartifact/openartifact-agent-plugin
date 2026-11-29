@@ -28,6 +28,9 @@ awk -F'"' 'function out(){ if (n != "" && ok) print n "\t" v }
 
 ```sh
 python3 - <<'PYTHON'
+import sys
+# Never import from the project: a json.py or yaml.py there would run.
+sys.path[:] = [p for p in sys.path if p not in ("", ".")]
 import json
 import re
 try:
