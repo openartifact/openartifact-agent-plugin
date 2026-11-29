@@ -456,5 +456,87 @@
    "acme-url@2.8.0"
   ],
   "why": "literal TOML strings and leading indentation preserve dependencies and source exclusions"
+ },
+ {
+  "block": "extract:Package.resolved",
+  "fixture": "Package.resolved",
+  "want": [
+   "acme.logging@1.9.0",
+   "acme.networking@2.4.1"
+  ]
+ },
+ {
+  "block": "extract:pubspec.lock",
+  "fixture": "pubspec.lock",
+  "want": [
+   "http@1.2.1",
+   "http_parser@4.0.2",
+   "lints@4.0.0"
+  ]
+ },
+ {
+  "block": "extract:renv.lock",
+  "fixture": "renv.lock",
+  "want": [
+   "R6@2.5.1",
+   "askpass@1.2.0",
+   "curl@5.2.1",
+   "httr@1.4.7",
+   "jsonlite@1.8.8",
+   "mime@0.12",
+   "openssl@2.1.1",
+   "sys@3.4.2"
+  ]
+ },
+ {
+  "block": "requires:renv.lock",
+  "fixture": "renv.lock",
+  "package": "sys",
+  "want": [
+   "askpass"
+  ]
+ },
+ {
+  "block": "requires:renv.lock",
+  "fixture": "renv.lock",
+  "package": "jsonlite",
+  "want": [
+   "httr"
+  ]
+ },
+ {
+  "block": "extract:Podfile.lock",
+  "fixture": "Podfile.lock",
+  "want": [
+   "Alamofire@5.9.1",
+   "Firebase@10.25.0",
+   "FirebaseAnalytics@10.25.0",
+   "GoogleAppMeasurement@10.25.0",
+   "GoogleUtilities@7.13.3"
+  ]
+ },
+ {
+  "block": "requires:Podfile.lock",
+  "fixture": "Podfile.lock",
+  "package": "GoogleAppMeasurement",
+  "want": [
+   "FirebaseAnalytics"
+  ]
+ },
+ {
+  "block": "requires:Podfile.lock",
+  "fixture": "Podfile.lock",
+  "package": "FirebaseAnalytics",
+  "want": [
+   "Firebase"
+  ]
+ },
+ {
+  "block": "requires:Podfile.lock",
+  "fixture": "Podfile.lock",
+  "package": "GoogleUtilities",
+  "want": [
+   "FirebaseAnalytics"
+  ]
  }
 ]
