@@ -1,0 +1,17 @@
+lockfileVersion: "9.0"
+packages:
+  "@\u0061cme/is@4.6.0": {}
+  "\u0061cme-buffer@1.1.6": {}
+  "\u0061cme-even@1.0.0": {}
+  "\u0061cme-number@3.0.0": {}
+  "\u0061cme-number@6.0.0": {}
+  "\u0061cme-number@https://codeload.github.com/\u0061cme/\u0061cme-number/tar.gz/98e8ff1": {}
+  "\u0061cme-odd@0.1.2": {}
+  "\u0061cme-odd@3.0.1": {}
+  "\u0061cme-tokens@4.0.0": {}
+  "\u0061cme-kind@3.2.2": {}
+  "\u0061cme-pad@1.3.0": {}
+  "\u0061cme-local@file:\u0061cme-local": {}
+  "\u0061cme-envify@1.4.0": {}
+  "\u0061cme-react@18.2.0": {}
+  "\u0061cme-store@1.2.0": {}
