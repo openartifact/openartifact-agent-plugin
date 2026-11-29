@@ -78,10 +78,10 @@ claude mcp list            # after the options are set: plugin:openartifact:open
 
 Set the options with `/plugin configure openartifact@openartifact` inside Claude Code: it prompts for them and keeps the token in secure storage. `claude plugin configure openartifact@openartifact` on its own only lists them.
 
-For automation, pipe the options in from variables your secret store fills, so the token never appears on a command line or in shell history:
+For automation, pipe the options in from variables your secret store fills, and read them inside jq to keep the token out of its argument list and the command text saved in shell history. The variables must be exported. Processes allowed to inspect your environment may still read them:
 
 ```sh
-jq -n --arg url "$OA_URL" --arg token "$OA_TOKEN" '{server_url: $url, api_token: $token}' \
+jq -n '{server_url: env.OA_URL, api_token: env.OA_TOKEN}' \
   | claude plugin configure openartifact@openartifact --values-stdin
 ```
 

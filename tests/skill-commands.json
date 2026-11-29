@@ -382,6 +382,82 @@
   "why": "each module version once; example.com/acme/mod is listed only as /go.mod and still counts"
  },
  {
+  "block": "extract:pnpm-lock.yaml",
+  "fixture": "pnpm-lock-quoted.yaml",
+  "want": [
+   "@acme/is@4.6.0",
+   "acme-buffer@1.1.6",
+   "acme-envify@1.4.0",
+   "acme-even@1.0.0",
+   "acme-kind@3.2.2",
+   "acme-number@3.0.0",
+   "acme-number@6.0.0",
+   "acme-odd@0.1.2",
+   "acme-odd@3.0.1",
+   "acme-pad@1.3.0",
+   "acme-react@18.2.0",
+   "acme-store@1.2.0",
+   "acme-tokens@4.0.0"
+  ],
+  "why": "double-quoted YAML keys and Unicode escapes preserve package identities"
+ },
+ {
+  "block": "extract:pnpm-lock.yaml",
+  "fixture": "pnpm-lock-v6-quoted.yaml",
+  "want": [
+   "@acme/is@4.6.0",
+   "acme-buffer@1.1.6",
+   "acme-envify@1.4.0",
+   "acme-even@1.0.0",
+   "acme-kind@3.2.2",
+   "acme-number@3.0.0",
+   "acme-number@6.0.0",
+   "acme-odd@0.1.2",
+   "acme-odd@3.0.1",
+   "acme-pad@1.3.0",
+   "acme-react@18.2.0",
+   "acme-store@1.2.0",
+   "acme-tokens@4.0.0"
+  ],
+  "why": "double-quoted YAML keys and Unicode escapes preserve package identities"
+ },
+ {
+  "block": "extract:pylock.toml",
+  "fixture": "pylock-literal.toml",
+  "want": [
+   "acme-certs@2026.10.23",
+   "acme-charset@3.5.2",
+   "acme-color@0.4.6",
+   "acme-exc@1.3.1",
+   "acme-http@2.32.3",
+   "acme-idna@3.20",
+   "acme-ini@2.3.1",
+   "acme-packaging@26.3",
+   "acme-plug@1.7.0",
+   "acme-test@8.3.3",
+   "acme-toml@2.5.0",
+   "acme-typing@4.16.0",
+   "acme-url@2.8.0"
+  ],
+  "why": "literal TOML strings and leading indentation preserve dependencies and source exclusions"
+ },
+ {
+  "block": "extract:pylock.toml",
+  "fixture": "pylock-pip/pylock-literal.toml",
+  "want": [
+   "acme-certs@2026.10.23",
+   "acme-charset@3.5.2",
+   "acme-http@2.32.3",
+   "acme-idna@3.20",
+   "acme-ini@2.3.1",
+   "acme-packaging@26.3",
+   "acme-plug@1.7.0",
+   "acme-test@8.3.3",
+   "acme-url@2.8.0"
+  ],
+  "why": "literal TOML strings and leading indentation preserve dependencies and source exclusions"
+ },
+ {
   "block": "extract:Package.resolved",
   "fixture": "Package.resolved",
   "want": [

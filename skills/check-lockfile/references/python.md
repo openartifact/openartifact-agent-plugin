@@ -27,11 +27,29 @@ awk -F'"' 'function out(){ if (n != "" && ok) print n "\t" v }
 `pylock.toml` (PEP 751, as `uv export` and `pip lock` write it; also `pylock.<name>.toml`: name that file in the command, in single quotes):
 
 ```sh
-awk -F'"' 'function out(){ if (n != "" && v != "" && !x) print n "\t" v }
-  /^\[\[packages\]\]/{out(); n=""; v=""; x=0; t=1; next} /^\[packages\.(vcs|directory|archive)\]/{x=1} /^\[/{t=0; next}
-  t && /^name = /{n=$2} t && /^version = /{v=$2} t && /^(vcs|directory|archive) = /{x=1} END{out()}' pylock.toml \
-  | jq -Rsc '[splits("\n") | select(. != "") | split("\t") | {package: (.[0] | ascii_downcase | gsub("[-_.]+"; "-")), version: .[1]}] | unique'
+python3 - <<'PYTHON'
+import json
+import re
+try:
+    import tomllib
+except ModuleNotFoundError:
+    import tomli as tomllib
+
+with open("pylock.toml", "rb") as source:
+    lock = tomllib.load(source)
+packages = set()
+for package in lock.get("packages", []):
+    if any(key in package for key in ("vcs", "directory", "archive")):
+        continue
+    name, version = package.get("name"), package.get("version")
+    if name and version:
+        packages.add((re.sub(r"[-_.]+", "-", name.lower()), version))
+print(json.dumps([{"package": name, "version": version}
+                  for name, version in sorted(packages)]))
+PYTHON
 ```
+
+The pylock command requires Python 3.11 or later, or Python 3 with `tomli` installed. If unavailable, use the configured `oa check` CLI or parse the file manually, preserving TOML quoting and escapes. A failed parser means the check is incomplete.
 
 Git, directory, file and URL packages are left out, and the project itself.
 
