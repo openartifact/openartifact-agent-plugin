@@ -22,8 +22,23 @@ jq -c '[(.packages // {}) | to_entries[]
 `pnpm-lock.yaml` (`lockfileVersion` 6.0 or 9.0, pnpm 8 and later):
 
 ```sh
-tr -d "'" < pnpm-lock.yaml | awk '/^packages:/{p=1;next} /^[^ ]/{p=0} p && /^  [^ ].*:$/{k=$0; sub(/^  /,"",k); sub(/:$/,"",k); sub(/^\//,"",k); sub(/\(.*/,"",k); print k}' \
-  | jq -Rsc '[splits("\n") | capture("^(?<package>(@[^@/]+/)?[^@/]+)@(?<version>[^:/]+)$") | {package, version}] | unique'
+python3 - <<'PYTHON'
+import json
+import re
+import yaml
+
+with open("pnpm-lock.yaml", encoding="utf-8") as source:
+    lock = yaml.safe_load(source)
+packages = set()
+for key in (lock.get("packages") or {}):
+    # v6 has a leading slash; v9 has none. Ignore peer-context suffixes.
+    key = key.lstrip("/").split("(", 1)[0]
+    match = re.fullmatch(r"(@[^@/\s]+/)?([^@/\s]+)@([^:/\s]+)", key)
+    if match:
+        packages.add(((match[1] or "") + match[2], match[3]))
+print(json.dumps([{"package": name, "version": version}
+                  for name, version in sorted(packages)]))
+PYTHON
 ```
 
 `yarn.lock` of Yarn 2 and later (it starts with `__metadata:`):
@@ -42,6 +57,8 @@ awk '/^[^ #].*:$/{d=$0; sub(/:$/,"",d); sub(/, .*/,"",d); gsub(/"/,"",d); next} 
       | (if (.r | startswith("npm:")) then (.r[4:] | capture("^(?<n>(@[^@/]+/)?[^@/]+)@(?<r>.*)$")) else . end)
       | select((.r | test("[:/]") | not) and ($v | test("^[^:/]+$"))) | {package: .n, version: $v}] | unique'
 ```
+
+The pnpm command requires Python 3 and PyYAML and uses its safe YAML loader. If unavailable, use the configured `oa check` CLI or parse the file manually, preserving YAML quoting and escapes. A failed parser means the check is incomplete.
 
 Links, bundled packages, workspace folders and git or file dependencies are left out. An npm lockfile without a `packages` map (lockfileVersion 1) has no command: read it and build the same list by hand, with the same rules. A `pnpm-lock.yaml` of `lockfileVersion` 5.x (pnpm 7) gives an empty list: use `oa check` for it (see the skill).
 
