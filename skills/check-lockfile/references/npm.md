@@ -23,6 +23,9 @@ jq -c '[(.packages // {}) | to_entries[]
 
 ```sh
 python3 - <<'PYTHON'
+import sys
+# Never import from the project: a json.py or yaml.py there would run.
+sys.path[:] = [p for p in sys.path if p not in ("", ".")]
 import json
 import re
 import yaml
