@@ -199,12 +199,23 @@ def check_eval_dates(now: "datetime | None" = None) -> None:
                 fail(f"{path.relative_to(ROOT)}: the mocked hold ends {until}, which {state}; move it forward")
 
 
+def check_eval_prompts() -> None:
+    """The description of every eval prompt is an unquoted YAML value too (its
+    tags and allowed_tools are flow lists, so only the description is checked)."""
+    for path in sorted((ROOT / "evals").glob("*/prompt.md")):
+        rel = path.relative_to(ROOT)
+        value = front_matter(path.read_text(encoding="utf-8")).get("description", "")
+        if plain_scalar_problem(value):
+            fail(f"{rel}: front matter description {plain_scalar_problem(value)}; quote the value or reword it")
+
+
 def main() -> int:
     check_eval_dates()
     check_manifests()
     check_mcp(".mcp.json", "${user_config.server_url}/mcp", "Bearer ${user_config.api_token}", need_type=True)
     check_mcp("mcp.json", "${OA_URL}/mcp", "Bearer ${API_TOKEN}", need_type=False)
     check_skills()
+    check_eval_prompts()
 
     for p in problems:
         print(f"error: {p}", file=sys.stderr)
