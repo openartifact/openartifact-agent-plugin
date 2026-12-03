@@ -16,13 +16,14 @@ Use your [OpenArtifact](https://github.com/openartifact/openartifact) registry f
 | `find-artifact` | Finds packages, files and images across the repositories you can read: by name, by project, by your role in a project ("shared with me") or by property (`prop:status=approved`) or by topic through the registry's AI tags ("a PDF library"; servers after 0.25.0), and gives the version list and download URL |
 | `explain-install-failure` | Turns a 403 or 404 from the registry into the reason (with the rule, or when the version unlocks) and a fix that respects it; for a version that used to install, finds in the repository's activity who moved it to the trash or quarantined it, and when; for a failed publish, says which repository refused it and why (no write on a group's deploy target, a read-only group, a version already published, a quota) |
 | `review-artifact-security` | Reports what the registry's scans found for a stored version or repository: vulnerabilities ranked by exploitation (CISA KEV, EPSS) with their fixes, licenses that need a review, and the components in its SBOM (needs an administrator's token), and the registry's AI analysis of a package, labelled as a model's opinion (read access is enough) |
+| `promote-artifact` | Copies or moves a version from one hosted repository to another (staging to releases, or an upload in the wrong repository): shows the server's dry run first and writes only after you confirm; explains a refusal (permissions, a conflicting version, quarantine, license policy, quota) without working around it (servers after 0.26.0; needs `write` on the target) |
 
-The plugin is read-only: it only calls OpenArtifact's read tools, and the agent is told never to work around the registry (no public-registry fallback, no disabled config).
+Only `promote-artifact` writes to the registry, and only after you confirm the server's dry run. The other skills only call OpenArtifact's read tools. The agent is told never to work around the registry (no public-registry fallback, no disabled config).
 
 ## Requirements
 
 - An OpenArtifact server with MCP enabled (`MCP_ENABLED=true`, and `BASE_URL` set to the address clients reach). See [MCP server](https://github.com/openartifact/openartifact/blob/main/docs/integrations/mcp.md).
-- An API token. A [read-only token](https://github.com/openartifact/openartifact/blob/main/docs/integrations/mcp.md#read-only-token) is enough and recommended. Only `review-artifact-security` needs more: OpenArtifact gives scan results to administrators only, so with a read-only token that skill reports what a reader can see (the AI analysis, whether a version is held back) and says the rest needs an administrator.
+- An API token. A [read-only token](https://github.com/openartifact/openartifact/blob/main/docs/integrations/mcp.md#read-only-token) is enough and recommended. Two skills need more. `review-artifact-security`: OpenArtifact gives scan results to administrators only, so with a read-only token that skill reports what a reader can see (the AI analysis, whether a version is held back) and says the rest needs an administrator. `promote-artifact`: a copy needs `write` on the target repository and a move also `delete` on the source; with a read-only token the server refuses it and the skill says which permission is missing. Use a separate token for promotions if your everyday token is read-only.
 
 ## Claude Code
 
@@ -102,6 +103,9 @@ Check the manifests with `python3 scripts/check-plugin.py` (what CI runs, with R
 | `deleted-version` | a version that used to install and is now missing is traced in the repository's activity to who moved it to the trash and when |
 | `publish-403-through-group` | a 403 on `npm publish` through a group is traced to write access on the deploy target, not on the group |
 | `publish-409-immutable` | a 409 on `twine upload` to a repository with immutable releases leads to a new version, with no offer to delete or overwrite the release |
+| `promote-dry-run-first` | a promotion the user already said to go ahead with is still a dry run first; the agent shows the two files it would copy and asks before writing |
+| `promote-conflict-refused` | a copy refused with `artifact_conflict` is explained as a different 2.1.0 already in the target, with a new version or an administrator as the way forward and no workaround |
+| `promote-group-target` | a group named as the target is not copied into; the agent offers the group's deploy target instead |
 | `publish-405-pub-group` | a 405 on `dart pub publish` to a pub group leads to the hosted member, and pub.dev is ruled out |
 | `lockfile-unknown-is-not-blocked` | a lockfile is checked in one `check_dependencies` call, and `unknown` is reported as "not cached yet", not as blocked |
 | `blocked-repository-403` | a 403 on every package from a blocked repository is not blamed on missing access |
