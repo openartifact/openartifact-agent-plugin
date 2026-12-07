@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # OpenArtifact agent plugin
 
-Use your [OpenArtifact](https://github.com/openartifact/openartifact) registry from a coding agent. The plugin connects the agent to OpenArtifact's MCP server and teaches it six things:
+Use your [OpenArtifact](https://github.com/openartifact/openartifact) registry from a coding agent. The plugin connects the agent to OpenArtifact's MCP server and teaches it seven skills:
 
 | Skill | What the agent does |
 |---|---|
@@ -16,13 +16,14 @@ Use your [OpenArtifact](https://github.com/openartifact/openartifact) registry f
 | `find-artifact` | Finds packages, files and images across the repositories you can read: by name, by project, by your role in a project ("shared with me") or by property (`prop:status=approved`) or by topic through the registry's AI tags ("a PDF library"; servers after 0.25.0), and gives the version list and download URL |
 | `explain-install-failure` | Turns a 403 or 404 from the registry into the reason (with the rule, or when the version unlocks) and a fix that respects it; for a version that used to install, finds in the repository's activity who moved it to the trash or quarantined it, and when; for a failed publish, says which repository refused it and why (no write on a group's deploy target, a read-only group, a version already published, a quota) |
 | `review-artifact-security` | Reports what the registry's scans found for a stored version or repository: vulnerabilities ranked by exploitation (CISA KEV, EPSS) with their fixes, licenses that need a review, and the components in its SBOM (needs an administrator's token), and the registry's AI analysis of a package, labelled as a model's opinion (read access is enough) |
-| `promote-artifact` | Copies or moves a version from one hosted repository to another (staging to releases, or an upload in the wrong repository): shows the server's dry run first and writes only after you confirm; explains a refusal (permissions, a conflicting version, quarantine, license policy, quota) without working around it (servers after 0.26.0; needs `write` on the target) |
+| `promote-artifact` | Copies or moves a version from one hosted repository to another (staging to releases, or an upload in the wrong repository): shows the server's dry run first and writes only after you confirm; explains a refusal (permissions, a conflicting version, quarantine, license policy, quota) without working around it (servers 0.27.0 and later; needs `write` on the target) |
 
 Only `promote-artifact` writes to the registry, and only after you confirm the server's dry run. The other skills only call OpenArtifact's read tools. The agent is told never to work around the registry (no public-registry fallback, no disabled config).
 
 ## Requirements
 
 - An OpenArtifact server with MCP enabled (`MCP_ENABLED=true`, and `BASE_URL` set to the address clients reach). See [MCP server](https://github.com/openartifact/openartifact/blob/main/docs/integrations/mcp.md).
+- `promote-artifact` needs OpenArtifact 0.27.0 or later (`copy_artifacts` and `move_artifacts`).
 - An API token. A [read-only token](https://github.com/openartifact/openartifact/blob/main/docs/integrations/mcp.md#read-only-token) is enough and recommended. Two skills need more. `review-artifact-security`: OpenArtifact gives scan results to administrators only, so with a read-only token that skill reports what a reader can see (the AI analysis, whether a version is held back) and says the rest needs an administrator. `promote-artifact`: a copy needs `write` on the target repository and a move also `delete` on the source; with a read-only token the server refuses it and the skill says which permission is missing. Use a separate token for promotions if your everyday token is read-only.
 
 ## Claude Code
@@ -61,11 +62,11 @@ The plugin carries a Cursor manifest (`.cursor-plugin/plugin.json`, `mcp.json`).
 
    Cursor resolves `${env:...}` from its own environment, so set `OPENARTIFACT_TOKEN` where Cursor inherits it (for example start Cursor from a shell that exports it). Writing the token in the file also works, but keep that file out of any repository.
 
-3. Run **Developer: Reload Window**. Open **Customize**: the five skills are listed under **Skills**. In **Customize → MCP**, open **Configure** on `openartifact`: it now lists your `mcp.json` entry as a second source next to the plugin. If the environment still shows `fetch failed`, turn off the **Plugin** source and select **Reload**; it should show as connected.
+3. Run **Developer: Reload Window**. Open **Customize**: the seven skills are listed under **Skills**. In **Customize → MCP**, open **Configure** on `openartifact`: it now lists your `mcp.json` entry as a second source next to the plugin. If the environment still shows `fetch failed`, turn off the **Plugin** source and select **Reload**; it should show as connected.
 
 Until a URL and token are set, the plugin's own server answers `fetch failed`, because its URL is the unresolved `${OA_URL}/mcp`.
 
-Tested with Cursor 3.9 against OpenArtifact 0.24.0, with the token written in `mcp.json` (the `${env:...}` form is Cursor's documented syntax, not tested here): the agent followed `check-lockfile` on a 132-package `composer.lock`, called `check_dependencies`, and reported the one held package with its rule and reason. Cursor plans differ in whether MCP and skills are included; check yours if Customize does not show them.
+Tested with Cursor 3.9 against OpenArtifact 0.24.0 (not retested against later servers), with the token written in `mcp.json` (the `${env:...}` form is Cursor's documented syntax, not tested here): the agent followed `check-lockfile` on a 132-package `composer.lock`, called `check_dependencies`, and reported the one held package with its rule and reason. Cursor plans differ in whether MCP and skills are included; check yours if Customize does not show them.
 
 ## Development
 

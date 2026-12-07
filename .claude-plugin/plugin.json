@@ -1,8 +1,8 @@
 {
   "name": "openartifact",
   "displayName": "OpenArtifact",
-  "version": "0.9.0",
-  "description": "Use your OpenArtifact registry from the agent: configure package managers for it, check dependencies against its curation, minimum-age, quarantine and license decisions, explain install failures, and report what its scans found. Read-only.",
+  "version": "0.10.0",
+  "description": "Use your OpenArtifact registry from the agent: configure package managers for it, check dependencies against its curation, minimum-age, quarantine and license decisions, explain install failures, and report what its scans found, and promote a version between hosted repositories (a write, after a dry run you confirm).",
   "author": {
     "name": "The OpenArtifact Authors"
   },
