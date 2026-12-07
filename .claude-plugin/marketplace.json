@@ -8,7 +8,7 @@
     {
       "name": "openartifact",
       "source": "./",
-      "description": "Configure package managers for your OpenArtifact registry, check dependencies against its decisions, explain install failures and report scan results. Read-only."
+      "description": "Configure package managers for your OpenArtifact registry, check dependencies against its decisions, explain install failures and report scan results. Writes only to promote a version, after a dry run the user confirms."
     }
   ]
 }
