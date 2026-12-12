@@ -17,6 +17,10 @@ jq -c '((.R.Repositories // []) | map(select(.URL | test("/repos/cran/")) | .Nam
 
 Packages from GitHub, GitLab, Bioconductor, a URL or a local path are left out, and so are those from a repository with another URL (`https://cloud.r-project.org`, say). When the list is empty but the lockfile has `Repository` packages, the lockfile was snapshotted against another repository: say so, and that `renv::snapshot()` with the OpenArtifact repository in `options(repos)` records it.
 
+## Unknown answers
+
+A CRAN proxy repository cannot tell which versions its upstream has, so it answers `unknown` for every package it proxies, cached or not. Warming it changes nothing: `oa check --fetch` refuses a `renv.lock`, and `renv::restore()` through the proxy leaves the answers as they are. Say that these packages could not be checked because the repository is a CRAN proxy, not that they are missing or held back, and don't offer to check again. Packages in a hosted CRAN repository get a real answer.
+
 ## Development dependencies
 
 `renv.lock` does not record which packages only development needs: say that they cannot be left out and check them all.
