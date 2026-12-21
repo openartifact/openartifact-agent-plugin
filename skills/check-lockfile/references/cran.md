@@ -19,7 +19,12 @@ Packages from GitHub, GitLab, Bioconductor, a URL or a local path are left out, 
 
 ## Unknown answers
 
-A CRAN proxy repository cannot tell which versions its upstream has, so it answers `unknown` for every package it proxies, cached or not. Warming it changes nothing: `oa check --fetch` refuses a `renv.lock`, and `renv::restore()` through the proxy leaves the answers as they are. Say that these packages could not be checked because the repository is a CRAN proxy, not that they are missing or held back, and don't offer to check again. Packages in a hosted CRAN repository get a real answer.
+A CRAN proxy knows a package's versions once it has cached two things: the source index and that package's `Archive` listing. Until then it answers `unknown`, also for a package it has already served, because downloading one does not fetch its listing.
+
+- **OpenArtifact 0.30.0 and later:** `oa check <repository> --lockfile renv.lock --fetch`, with an `oa` of 0.30.0 or later, requests both for every package and checks again. It downloads no packages. A version that is still missing after that is `not_found`.
+- **Older servers:** the answer stays `unknown` whatever is fetched, and an older `oa` refuses `--fetch` for a `renv.lock`. Say that these packages could not be checked because the repository is a CRAN proxy, not that they are missing or held back.
+
+The registry's tools do not tell its version. Offer the command, and say that packages still `unknown` afterwards mean an older server or an upstream that could not be reached. Packages in a hosted CRAN repository get a real answer either way.
 
 ## Development dependencies
 
