@@ -739,7 +739,7 @@
         "readOnlyHint": true,
         "title": "Get artifact licenses"
       },
-      "description": "Get the license scan result of one stored artifact: the licenses found (as declared), the SPDX expressions they resolve to, the unresolved ones that need a human review, where they came from (the package file or what a client declared), the scan status, and whether the artifact is quarantined by a license policy (and whether an admin approved it). Use it for license compliance questions about one version; get_artifact_analysis gives an AI opinion instead. The artifact must have been scanned. Requires administrator (global manage) permission, like the REST license scan endpoints.",
+      "description": "Get the license scan result of one stored artifact: the licenses found (as declared), the SPDX expressions they resolve to, the unresolved ones that need a human review, where they came from (the package file or what a client declared), the scan status, and whether the artifact is quarantined by a license policy (and whether an admin approved it). Use it for license compliance questions about one version; get_artifact_analysis gives an AI opinion instead. The artifact must have been scanned. Requires security_read on the repository or administrator permission, like the REST license scan endpoints.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -982,7 +982,7 @@
         "readOnlyHint": true,
         "title": "Get package dependents"
       },
-      "description": "List the package versions of a Maven repository whose poms declare a direct dependency on a package (group:artifact): the answer to which packages pull in a vulnerable version. Returns each dependent's name and version, the version or range its pom declares (empty when a parent or BOM supplies it) and the Maven scope. Direct dependents of the same repository only, read from stored and cached poms; incomplete_sources counts the poms that could not be read completely, so a non-zero value means the list may miss dependents. Requires read permission on the repository.",
+      "description": "List the package versions whose Maven poms declare a direct dependency on a package (group:artifact), in every Maven repository you may read: the answer to which packages pull in a vulnerable version. Returns each dependent's repository, name and version, the version or range declared (resolved=false when it names no one exact version) and the Maven scope. This is what the stored and cached poms declare, not a resolved build tree: version mediation, exclusions and ranges are not applied. incomplete_sources counts the poms that could not be read completely, so a non-zero value means the list may miss dependents. Requires read permission on the repository.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1588,7 +1588,7 @@
         "readOnlyHint": true,
         "title": "Get artifact SBOM"
       },
-      "description": "Get the stored software bill of materials of one artifact: report id, format, spec version, generation time, and the components it lists (name, version, purl, licenses), capped at limit (default 100, max 500) with truncated=true when more exist. It reads an SBOM that was already generated; it never generates one. When the artifact has SBOMs in several formats the most recent one is returned unless format asks for another; available_formats lists them. Requires administrator (global manage) permission, like the REST SBOM endpoints.",
+      "description": "Get the stored software bill of materials of one artifact: report id, format, spec version, generation time, and the components it lists (name, version, purl, licenses), capped at limit (default 100, max 500) with truncated=true when more exist. It reads an SBOM that was already generated; it never generates one. When the artifact has SBOMs in several formats the most recent one is returned unless format asks for another; available_formats lists them. Requires security_read on the repository or administrator permission, like the REST SBOM endpoints.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1720,7 +1720,7 @@
         "readOnlyHint": true,
         "title": "Get vulnerabilities"
       },
-      "description": "Summarize known vulnerabilities from stored scan results for a repository: severity counts plus the most severe findings (capped at 100). Requires administrator (global manage) permission, like the REST vulnerability scan endpoints.",
+      "description": "Summarize known vulnerabilities from stored scan results for a repository: severity counts plus the most severe findings (capped at 100). Requires security_read on the repository or administrator permission, like the REST vulnerability scan endpoints.",
       "inputSchema": {
         "type": "object",
         "properties": {
