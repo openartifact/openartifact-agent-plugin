@@ -1,0 +1,40 @@
+---
+lockfileVersion: '9.0'
+
+importers:
+
+  .:
+    configDependencies:
+      acme-config:
+        specifier: 1.1.0
+        version: 1.1.0
+    packageManagerDependencies:
+      pnpm:
+        specifier: 12.3.4
+        version: 12.3.4
+
+packages:
+
+  '@pnpm/linux-x64@12.3.4':
+    resolution: {integrity: sha512-c2FtcGxlMQ==}
+    cpu: [x64]
+    os: [linux]
+
+  acme-config@1.1.0:
+    resolution: {integrity: sha512-c2FtcGxlMg==}
+
+  pnpm@12.3.4:
+    resolution: {integrity: sha512-c2FtcGxlMw==}
+
+snapshots:
+
+  '@pnpm/linux-x64@12.3.4':
+    optional: true
+
+  acme-config@1.1.0: {}
+
+  pnpm@12.3.4:
+    optionalDependencies:
+      '@pnpm/linux-x64': 12.3.4
+
+---
