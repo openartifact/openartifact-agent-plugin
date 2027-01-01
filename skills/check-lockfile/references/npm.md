@@ -31,14 +31,17 @@ import re
 import yaml
 
 with open("pnpm-lock.yaml", encoding="utf-8") as source:
-    lock = yaml.safe_load(source)
+    # pnpm can write two documents: its own and the config packages, then the
+    # project's. The second may be empty.
+    first, *rest = yaml.safe_load_all(source)
 packages = set()
-for key in (lock.get("packages") or {}):
-    # v6 has a leading slash; v9 has none. Ignore peer-context suffixes.
-    key = key.lstrip("/").split("(", 1)[0]
-    match = re.fullmatch(r"(@[^@/\s]+/)?([^@/\s]+)@([^:/\s]+)", key)
-    if match:
-        packages.add(((match[1] or "") + match[2], match[3]))
+for lock in [first, *(document for document in rest if document is not None)]:
+    for key in (lock.get("packages") or {}):
+        # v6 has a leading slash; v9 has none. Ignore peer-context suffixes.
+        key = key.lstrip("/").split("(", 1)[0]
+        match = re.fullmatch(r"(@[^@/\s]+/)?([^@/\s]+)@([^:/\s]+)", key)
+        if match:
+            packages.add(((match[1] or "") + match[2], match[3]))
 print(json.dumps([{"package": name, "version": version}
                   for name, version in sorted(packages)]))
 PYTHON
@@ -48,7 +51,7 @@ PYTHON
 
 ```sh
 sed -nE 's/^  resolution: "(.+)"$/\1/p' yarn.lock \
-  | jq -Rsc '[splits("\n") | capture("^(?<package>(@[^@/]+/)?[^@/]+)@npm:(?<version>[^:/]+)$") | {package, version}] | unique'
+  | jq -Rsc '[splits("\n") | capture("^(?<package>(@[^@/]+/)?[^@/]+)@npm:(?<version>[^:/]+)(::.*)?$") | {package, version}] | unique'
 ```
 
 `yarn.lock` of Yarn 1 (it starts with `# yarn lockfile v1`):
