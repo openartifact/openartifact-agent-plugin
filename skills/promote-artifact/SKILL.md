@@ -24,6 +24,7 @@ description: Copy or move a package version from one OpenArtifact hosted reposit
 |---|---|---|
 | `not_found` | the source or target repository doesn't exist or the token can't read it, or the source has no such artifact | check the names; `get_package` lists the versions the source has |
 | `forbidden` | the token lacks `read` on the source, `write` on the target, or for a move `delete` on the source | ask a registry administrator for that permission on that repository |
+| `forbidden` with a message that names a blocked repository (OpenArtifact 0.34.0 and later) | the source or the target is blocked as a whole; the token's permissions are not the cause | more access would not help: only an administrator can unblock it |
 | `validation_failed` | a proxy or group repository, different formats, the same repository twice, or a malformed item | pick two hosted repositories of the same format |
 | `artifact_conflict` | the target has different content under the same name and version | publish a new version; replacing the target's content is for an administrator in the web UI or with `oa cp --force` |
 | `immutable_release` | the source (for a move) or target keeps its releases immutable | copy instead of move, or ask an administrator |
