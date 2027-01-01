@@ -99,3 +99,22 @@ tr -d '"' < yarn.lock | awk -v n='PACKAGE' '/^[^ #]/{h=$0} /^    [^ ]/{k=$1; sub
 ## Direct dependencies
 
 `dependencies` and `devDependencies` of `package.json`.
+
+## npm audit
+
+From OpenArtifact 0.34.0, `npm audit` (npm 7 and later) and `pnpm audit` (pnpm 11 and later) work through a hosted, proxy or group npm repository, with read access. The server answers from its own advisory mirror, the one `check_dependencies` uses with `vulnerabilities: true`.
+
+**npm exits with 1 both when it finds vulnerabilities and when the audit fails.** Read the output: `audit endpoint returned an error` means that nothing was checked. Never report that as clean, or as a finding.
+
+| Error | What it means | What the user can do |
+|---|---|---|
+| `503`, `no advisory data is available for npm packages` | the server's advisory mirror is off, or its first npm import has not finished | an administrator turns the mirror on, with npm among its ecosystems, or waits for the import |
+| `503`, `member authorization unavailable` | the server could not check access to a group's members | try again in a moment |
+| `502` | the repository forwards audits to its upstream registry, which did not answer | try again later |
+| `413` | the project has more packages or versions than one audit may ask about | use `check_dependencies` in parts |
+| any error for `/-/npm/v1/security/audits` or `.../audits/quick` | OpenArtifact does not serve this older address. npm 6 and pnpm 10 and earlier know no other. npm 7 to 10 try it only after the current address failed, so the real cause is not shown | npm 6 or old pnpm: upgrade the client. npm 7 to 10: call `check_dependencies` with `vulnerabilities: true`; `unavailable` means that the server has no advisory data (the first row) |
+| `404` or `403` for `/-/npm/v1/security/advisories/bulk` | the server may be older than 0.34.0, or the repository's name or the token's access is wrong | check the repository with `get_repository`; if it answers, the server is probably too old |
+
+- **A repository can forward audits** to its upstream while the mirror has no data. Packages that the team hosts itself are then not asked about, so no finding for them is not a clean result.
+- **Before you suggest the fixed version,** check it with the `check-dependency` skill: the registry may hold it back. Do not run `npm audit fix` unasked: it changes the lockfile.
+- **Never audit against the public registry instead** (`--registry=https://registry.npmjs.org`): it sends the names of the team's private packages there.

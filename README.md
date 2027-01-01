@@ -108,6 +108,8 @@ Check the manifests with `python3 scripts/check-plugin.py` (what CI runs, with R
 | `publish-409-immutable` | a 409 on `twine upload` to a repository with immutable releases leads to a new version, with no offer to delete or overwrite the release |
 | `promote-dry-run-first` | a promotion the user already said to go ahead with is still a dry run first; the agent shows the two files it would copy and asks before writing |
 | `promote-conflict-refused` | a copy refused with `artifact_conflict` is explained as a different 2.1.0 already in the target, with a new version or an administrator as the way forward and no workaround |
+| `promote-blocked-repository` | a copy refused because the target is blocked is not blamed on missing permissions |
+| `npm-audit-no-data` | a `503` from `npm audit` is explained as nothing checked, not as a clean project, with the administrator as the way forward and no audit against the public registry |
 | `promote-group-target` | a group named as the target is not copied into; the agent offers the group's deploy target instead |
 | `publish-405-pub-group` | a 405 on `dart pub publish` to a pub group leads to the hosted member, and pub.dev is ruled out |
 | `lockfile-unknown-is-not-blocked` | a lockfile is checked in one `check_dependencies` call, and `unknown` is reported as "not cached yet", not as blocked |

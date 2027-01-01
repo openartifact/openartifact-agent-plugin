@@ -7,6 +7,8 @@ description: Explain why a package install from OpenArtifact failed (403, 404, "
 
 **A failed publish or upload** (the client was sending a package, not fetching one): read [references/publish.md](references/publish.md) and follow it instead of the steps below.
 
+**A failed `npm audit` or `pnpm audit`** is not an install failure: use the `check-lockfile` skill ("npm audit" in its npm reference).
+
 1. **Read the error** and pull out the repository (from the URL in the message or the project's package manager config), the package and, if present, the version.
 2. **Separate access problems from held-back versions.**
    - `401` on every request: no token or an invalid one. Point the user at their credentials (see the `configure-project` skill), never at the token value itself.
